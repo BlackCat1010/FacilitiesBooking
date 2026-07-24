@@ -50,6 +50,27 @@ public class BookingController : Controller
         var response = await _bookingService.CreateBookingAsync(request);
         return View(response);
     }
+    [HttpGet("edit/{bookingId}")]
+    public async Task<IActionResult> Edit(int bookingId)
+    {
+        var booking = await _bookingService.GetBookingAsync(bookingId);
+        
+        return View(booking);
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Edit(CreateBookingRequest request)
+    {
+        if (!ModelState.IsValid)
+        {
+            return View(request);
+        }
+
+        var response = await _bookingService.CreateBookingAsync(request);
+        return View(response);
+    }
+
 
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
     public IActionResult Error()
