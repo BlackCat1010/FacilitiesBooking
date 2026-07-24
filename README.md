@@ -70,3 +70,5 @@
   ```
 
 * Editing a booking is assumed to modify only the booking's time slot.
+
+* Authentication is outside the scope of this MVP. The selected user simulates the currently authenticated user. In production, the user identity would be derived from authenticated claims rather than accepted from form input.
