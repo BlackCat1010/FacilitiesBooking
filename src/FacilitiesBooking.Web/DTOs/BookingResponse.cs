@@ -1,10 +1,10 @@
 namespace FacilitiesBooking.Web.DTOs;
 
-public class CreateBookingResponse
+public class BookingResponse
 {
     public required int BookingId { get; set; }
-    public required int UserId { get; set; }
-    public required int FacilityId { get; set; }
+    public required string UserName { get; set; }
+    public required string FacilityName { get; set; }
     public required DateTimeOffset StartTime { get; set; }
     public required DateTimeOffset EndTime { get; set; }
 }

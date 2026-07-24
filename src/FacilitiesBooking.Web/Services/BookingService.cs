@@ -7,7 +7,8 @@ namespace FacilitiesBooking.Web.Services;
 
 public interface IBookingService
 {
-    Task<CreateBookingResponse> CreateBookingAsync(CreateBookingRequest request);
+    Task<BookingResponse> CreateBookingAsync(CreateBookingRequest request);
+    Task<IReadOnlyList<BookingResponse>> GetBookingListAsync(int userId);
 }
 
 public class BookingService : IBookingService
@@ -19,7 +20,7 @@ public class BookingService : IBookingService
         _dbContext = dbContext;
     }
 
-    public async Task<CreateBookingResponse> CreateBookingAsync(CreateBookingRequest request)
+    public async Task<BookingResponse> CreateBookingAsync(CreateBookingRequest request)
     {
         using var transaction = await _dbContext.Database.BeginTransactionAsync();
         // Validate request
@@ -42,11 +43,11 @@ public class BookingService : IBookingService
         await transaction.CommitAsync();
 
         // Return response
-        return new CreateBookingResponse
+        return new BookingResponse
         {
             BookingId = booking.Entity.BookingId,
-            UserId = request.UserId,
-            FacilityId = request.FacilityId,
+            UserName = booking.Entity.User.Name,
+            FacilityName = booking.Entity.Facility.Name,
             StartTime = request.StartDateTime,
             EndTime = request.EndDateTime
         };
@@ -62,5 +63,22 @@ public class BookingService : IBookingService
                 // Request: 9-10
                 // Booking: 8-11
                 // ^ Overlap
+    }
+
+    public async Task<IReadOnlyList<BookingResponse>> GetBookingListAsync(int userId)
+    {
+        var bookings = await _dbContext.Bookings
+            .Where(b => b.UserId == userId)
+            .Select(b => new BookingResponse
+            {
+                BookingId = b.BookingId,
+                UserName = b.User.Name,
+                FacilityName = b.Facility.Name,
+                StartTime = b.StartDateTime,
+                EndTime = b.EndDateTime
+            })
+            .ToListAsync();
+
+        return bookings;
     }
 }

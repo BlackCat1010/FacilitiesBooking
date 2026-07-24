@@ -15,10 +15,12 @@ public class BookingController : Controller
         _bookingService = bookingService;
     }
 
-    public IActionResult Index()
+    [HttpGet]
+    public async Task<IActionResult> Index(int userId)
     {
-        // TODO: Display the list of bookings
-        return View();
+        var bookings = await _bookingService.GetBookingListAsync(userId);
+
+        return View(bookings);
     }
 
     [HttpGet]
