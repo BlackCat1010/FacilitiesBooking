@@ -23,6 +23,11 @@ public class BookingController : Controller
 
     public async Task<IActionResult> Create(CreateBookingRequest request)
     {
+        if (!ModelState.IsValid)
+        {
+            return View(request);
+        }
+
         var response = await _bookingService.CreateBookingAsync(request);
         return View(response);
     }
