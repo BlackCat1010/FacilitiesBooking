@@ -1,4 +1,5 @@
 using FacilitiesBooking.Web.Data;
+using FacilitiesBooking.Web.Services;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -9,7 +10,7 @@ builder.Services.AddControllersWithViews();
 if(builder.Environment.IsDevelopment())
 {
     builder.Services.AddDbContext<ApplicationDbContext>(options =>
-    options.UseInMemoryDatabase("FacilitiesBookingDb")
+        options.UseInMemoryDatabase("FacilitiesBookingDb")
     );
 }
 else
@@ -19,7 +20,8 @@ else
         builder.Configuration.GetConnectionString("DefaultConnection")));
 }
 
-
+builder.Services.AddScoped<IBookingService, BookingService>();
+builder.Services.AddScoped<IApplicationDbContext, ApplicationDbContext>();
 
 var app = builder.Build();
 
