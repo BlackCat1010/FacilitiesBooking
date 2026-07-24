@@ -11,8 +11,9 @@ public interface IBookingService
     Task<BookingResponse> CreateBookingAsync(CreateBookingRequest request);
     Task<BookingResponse> UpdateBookingAsync(UpdateBookingRequest request);
     Task<IReadOnlyList<BookingResponse>> GetBookingListAsync(int userId);
-    
     Task<BookingResponse> GetBookingAsync(int bookingId);
+
+    Task<IReadOnlyList<FacilityAvailableSlots>> GetAvailableHourlySlotsAsync(int days = 3);
 }
 
 public class BookingService : IBookingService
@@ -129,6 +130,52 @@ public class BookingService : IBookingService
 
         return booking;
     }
+    public async Task<IReadOnlyList<FacilityAvailableSlots>> GetAvailableHourlySlotsAsync(int days = 3)
+{
+    var windowStart = DateTimeOffset.Now;
+    var windowEnd = windowStart.AddDays(days);
+
+    var facilities = await _dbContext.Facilities.ToListAsync();
+    var bookings = await _dbContext.Bookings
+        .Where(b => b.EndDateTime > windowStart && b.StartDateTime < windowEnd)
+        .ToListAsync();
+
+    DateTimeOffset TruncateToHour(DateTimeOffset dt) =>
+        new DateTimeOffset(dt.Year, dt.Month, dt.Day, dt.Hour, 0, 0, dt.Offset);
+
+    var start = TruncateToHour(windowStart);
+    var results = new List<FacilityAvailableSlots>(facilities.Count);
+
+    foreach (var facility in facilities)
+    {
+        var facilityBookings = bookings.Where(b => b.FacilityId == facility.FacilityId).ToList();
+        var slots = new List<DateTimeOffset>();
+
+        for (var current = start; current < windowEnd; current = current.AddHours(1))
+        {
+            var slotStart = current;
+            var slotEnd = current.AddHours(1);
+
+            var hasOverlap = facilityBookings.Any(b =>
+                b.StartDateTime < slotEnd &&
+                b.EndDateTime > slotStart);
+
+            if (!hasOverlap)
+                slots.Add(slotStart);
+        }
+
+        results.Add(new FacilityAvailableSlots
+        {
+            FacilityId = facility.FacilityId,
+            FacilityName = facility.Name,
+            AvailableHourlySlots = slots
+        });
+    }
+
+    return results;
+}
+
+
     private async Task<bool> HasOverlappingBookingAsync(int facilityId, DateTimeOffset requestedStartDateTime, DateTimeOffset requestedEndDateTime)
     {
         return await _dbContext.Bookings
