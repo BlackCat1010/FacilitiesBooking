@@ -1,3 +1,4 @@
+namespace FacilitiesBooking.Web.DTOs;
 public class FacilityAvailableSlots
 {
     public int FacilityId { get; set; }

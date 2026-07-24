@@ -1,3 +1,4 @@
+using System.Data;
 using FacilitiesBooking.Web.Data;
 using FacilitiesBooking.Web.DTOs;
 using FacilitiesBooking.Web.Models;
@@ -27,7 +28,7 @@ public class BookingService : IBookingService
 
     public async Task<BookingResponse> CreateBookingAsync(CreateBookingRequest request)
     {
-        using var transaction = await _dbContext.Database.BeginTransactionAsync();
+        using var transaction = await _dbContext.Database.BeginTransactionAsync(IsolationLevel.Serializable);
         // Validate request
         if (await HasOverlappingBookingAsync(request.FacilityId, request.StartDateTime, request.EndDateTime))
         {
@@ -66,10 +67,10 @@ public class BookingService : IBookingService
         {
             throw new KeyNotFoundException($"Booking with ID {request.BookingId} not found.");
         }
-        using var transaction = await _dbContext.Database.BeginTransactionAsync();
+        using var transaction = await _dbContext.Database.BeginTransactionAsync(IsolationLevel.Serializable);
 
         // Validate
-        if (await HasOverlappingBookingAsync(booking.FacilityId, request.StartDateTime, request.EndDateTime))
+        if (await HasOverlappingBookingAsync(booking.FacilityId, request.StartDateTime, request.EndDateTime, request.BookingId))
         {
             throw new InvalidOperationException("The requested time slot is not available.");
         }
@@ -176,12 +177,13 @@ public class BookingService : IBookingService
 }
 
 
-    private async Task<bool> HasOverlappingBookingAsync(int facilityId, DateTimeOffset requestedStartDateTime, DateTimeOffset requestedEndDateTime)
+    private async Task<bool> HasOverlappingBookingAsync(int facilityId, DateTimeOffset requestedStartDateTime, DateTimeOffset requestedEndDateTime, int? excludedBookingId = null)
     {
         return await _dbContext.Bookings
             .Where(b => b.FacilityId == facilityId &&
+                (!excludedBookingId.HasValue || b.BookingId != excludedBookingId.Value) &&
                 requestedStartDateTime < b.EndDateTime &&
-                requestedEndDateTime > b.StartDateTime)
+                requestedEndDateTime > b.StartDateTime )
                 .AnyAsync();
                 // Request: 9-10
                 // Booking: 8-11

@@ -57,9 +57,19 @@ public class BookingController : Controller
             return View(request);
         }
 
-        var response = await _bookingService.CreateBookingAsync(request);
-        return View(response);
+        try
+        {
+            await _bookingService.CreateBookingAsync(request);
+
+            return RedirectToAction(nameof(Index));
+        }
+        catch (InvalidOperationException exception)
+        {
+            ModelState.AddModelError(string.Empty, exception.Message);
+            return View(request);
+        }
     }
+
     [HttpGet("edit/{bookingId}")]
     public async Task<IActionResult> Edit(int bookingId)
     {
@@ -85,15 +95,24 @@ public class BookingController : Controller
         {
             return View(model);
         }
+
         var updateRequest = new UpdateBookingRequest
         {
             BookingId = bookingId,
             StartDateTime = model.StartDateTime,
             EndDateTime = model.EndDateTime
         };
+        try
+        {
+            await _bookingService.UpdateBookingAsync(updateRequest);
 
-        var response = await _bookingService.UpdateBookingAsync(updateRequest);
-        return View(response);
+            return RedirectToAction(nameof(Index));
+        }
+        catch (InvalidOperationException exception)
+        {
+            ModelState.AddModelError(string.Empty, exception.Message);
+            return View(model);
+        }
     }
 
 
