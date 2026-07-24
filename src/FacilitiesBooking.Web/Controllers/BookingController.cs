@@ -22,7 +22,15 @@ public class BookingController : Controller
         var userId = 1; // Hardcoded for demonstration purposes. In a real application, retrieve this from the authenticated user context.
         var bookings = await _bookingService.GetBookingListAsync(userId);
 
-        return View(bookings);
+        var availableSlots = await _bookingService.GetAvailableHourlySlotsAsync();
+
+        IndexViewModel model = new IndexViewModel
+        {
+            Bookings = bookings,
+            AvailableSlots = availableSlots
+        };
+
+        return View(model);
     }
 
     [HttpGet]

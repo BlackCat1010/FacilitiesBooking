@@ -1,5 +1,6 @@
 @using FacilitiesBooking.Web.DTOs
-@model IReadOnlyList<FacilitiesBooking.Web.DTOs.BookingResponse>
+@using FacilitiesBooking.Web.ViewModels
+@model IndexViewModel
 
 @{
     ViewData["Title"] = "My Bookings";
@@ -14,10 +15,11 @@
         Create Booking
     </a>
 </div>
-<table class="table">
+<table class="table" id="bookingsTable">
     <thead>
         <tr>
             <th>Facility</th>
+            <th>User</th>
             <th>Start</th>
             <th>End</th>
             <th>Actions</th>
@@ -25,7 +27,7 @@
     </thead>
 
     <tbody>
-    @foreach (BookingResponse booking in Model)
+    @foreach (BookingResponse booking in Model.Bookings)
     {
         <tr>
             <td>@booking.FacilityName</td>
@@ -44,3 +46,28 @@
     }
     </tbody>
 </table>
+
+<h1>Available Slots For Next 3 Days</h1>
+<table class="table" id="availableSlotsTable">
+    <thead>
+        <tr>
+            <th>Facility</th>
+            <th>Available Slots</th>
+        </tr>
+    @foreach (FacilityAvailableSlots slot in Model.AvailableSlots)
+    {
+        <tr>
+            <td class="align-top">@slot.FacilityName</td>
+            <td>
+                <div>
+                    @foreach (var availableSlot in slot.AvailableHourlySlots)
+                    {
+                        <button class="btn btn-sm btn-outline-secondary" disabled>
+                            @availableSlot.ToString("dd MMM yyyy HH:mm")
+                        </button>
+                    }
+                </div>
+            </td>
+        </tr>
+    }
+
