@@ -16,8 +16,9 @@ public class BookingController : Controller
     }
 
     [HttpGet]
-    public async Task<IActionResult> Index(int userId)
+    public async Task<IActionResult> Index()
     {
+        var userId = 1; // Hardcoded for demonstration purposes. In a real application, retrieve this from the authenticated user context.
         var bookings = await _bookingService.GetBookingListAsync(userId);
 
         return View(bookings);

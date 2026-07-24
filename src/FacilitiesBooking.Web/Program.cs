@@ -1,4 +1,5 @@
 using FacilitiesBooking.Web.Data;
+using FacilitiesBooking.Web.Models;
 using FacilitiesBooking.Web.Services;
 using Microsoft.EntityFrameworkCore;
 
@@ -24,6 +25,38 @@ builder.Services.AddScoped<IBookingService, BookingService>();
 builder.Services.AddScoped<IApplicationDbContext, ApplicationDbContext>();
 
 var app = builder.Build();
+
+// Seed Data
+using var scope = app.Services.CreateScope();
+var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+
+db.Database.EnsureCreated();
+
+if (!db.Users.Any() && !db.Facilities.Any())
+{
+    db.Users.Add(
+        new User { UserId = 1, Name = "Ho Sheng Jun", Email = "shengjunho@gmail.com" }
+    );
+
+    db.Facilities.AddRange(
+        new Facility { FacilityId = 1, Name = "Meeting Room A", FacilityType = FacilityType.MeetingRoom, CreatedAt = DateTime.UtcNow, UpdatedAt = DateTime.UtcNow },
+        new Facility { FacilityId = 2, Name = "Facility A", FacilityType = FacilityType.Facility, CreatedAt = DateTime.UtcNow, UpdatedAt = DateTime.UtcNow }
+    );
+
+    db.Bookings.AddRange(
+        new Booking
+        {
+            UserId = 1,
+            FacilityId = 1,
+            StartDateTime = DateTimeOffset.Now.AddHours(1),
+            EndDateTime = DateTimeOffset.Now.AddHours(2),
+            CreatedAt = DateTime.UtcNow,
+            UpdatedAt = DateTime.UtcNow
+        }
+    );
+
+    db.SaveChanges();
+}
 
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())
