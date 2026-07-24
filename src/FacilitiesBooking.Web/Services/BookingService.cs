@@ -1,6 +1,7 @@
 using FacilitiesBooking.Web.Data;
 using FacilitiesBooking.Web.DTOs;
 using FacilitiesBooking.Web.Models;
+using FacilitiesBooking.Web.ViewModels;
 using Microsoft.EntityFrameworkCore;
 
 namespace FacilitiesBooking.Web.Services;
@@ -80,7 +81,7 @@ public class BookingService : IBookingService
         await _dbContext.SaveChangesAsync();
         await transaction.CommitAsync();
 
-        
+
         return new BookingResponse
         {
             BookingId = booking.BookingId,

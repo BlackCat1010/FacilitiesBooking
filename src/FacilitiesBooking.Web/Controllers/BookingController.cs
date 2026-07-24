@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using FacilitiesBooking.Web.Models;
 using FacilitiesBooking.Web.Services;
 using FacilitiesBooking.Web.DTOs;
+using FacilitiesBooking.Web.ViewModels;
 
 namespace FacilitiesBooking.Web.Controllers;
 
@@ -55,20 +56,35 @@ public class BookingController : Controller
     public async Task<IActionResult> Edit(int bookingId)
     {
         var booking = await _bookingService.GetBookingAsync(bookingId);
+
+        var model = new EditBookingViewModel
+        {
+            BookingId = booking.BookingId,
+            UserName = booking.UserName,
+            FacilityName = booking.FacilityName,
+            StartDateTime = booking.StartTime,
+            EndDateTime = booking.EndTime
+        };
         
-        return View(booking);
+        return View(model);
     }
 
-    [HttpPost]
+    [HttpPost("edit/{bookingId}")]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Edit(CreateBookingRequest request)
+    public async Task<IActionResult> Edit(int bookingId, EditBookingViewModel model)
     {
         if (!ModelState.IsValid)
         {
-            return View(request);
+            return View(model);
         }
+        var updateRequest = new UpdateBookingRequest
+        {
+            BookingId = bookingId,
+            StartDateTime = model.StartDateTime,
+            EndDateTime = model.EndDateTime
+        };
 
-        var response = await _bookingService.CreateBookingAsync(request);
+        var response = await _bookingService.UpdateBookingAsync(updateRequest);
         return View(response);
     }
 

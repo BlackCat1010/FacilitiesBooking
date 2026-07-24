@@ -1,4 +1,4 @@
-@model FacilitiesBooking.Web.DTOs.BookingResponse
+@model FacilitiesBooking.Web.ViewModels.EditBookingViewModel
 
 <div class="modal fade" id="editBookingModal" tabindex="-1" aria-labelledby="editBookingModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
@@ -8,37 +8,40 @@
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
 
-            <form asp-controller="Booking" asp-action="Edit" method="post">
+            <form asp-controller="Booking" asp-action="Edit" asp-route-bookingId="@Model.BookingId" method="post">
+                @Html.AntiForgeryToken()
                 <div class="modal-body">
                     <input type="hidden" id="BookingId" name="BookingId" value="@Model.BookingId" />
 
                     <div class="mb-3">
                         <label class="form-label">Booking ID</label>
-                        <input class="form-control" value="@Model.BookingId" readonly />
+                        <input asp-for="BookingId" class="form-control" value="@Model.BookingId" readonly />
                     </div>
 
                     <div class="mb-3">
                         <label class="form-label">User</label>
-                        <input class="form-control" value="@Model.UserName" readonly />
+                        <input asp-for="UserName" class="form-control" value="@Model.UserName" readonly />
                     </div>
 
                     <div class="mb-3">
                         <label class="form-label">Facility</label>
-                        <input class="form-control" value="@Model.FacilityName" readonly />
+                        <input asp-for="FacilityName" class="form-control" value="@Model.FacilityName" readonly />
                     </div>
 
                     <div class="mb-3">
                         <label class="form-label" for="StartTime">Start</label>
-                        <input id="StartTime" name="StartTime" class="form-control"
+                        <input asp-for="StartDateTime" class="form-control"
                                type="datetime-local"
-                               value="@Model.StartTime.ToString("yyyy-MM-ddTHH:mm")" />
+                               value="@Model.StartDateTime.ToString("yyyy-MM-ddTHH:mm")" />
+                        <span asp-validation-for="StartDateTime" class="text-danger"></span>
                     </div>
 
                     <div class="mb-3">
                         <label class="form-label" for="EndTime">End</label>
-                        <input id="EndTime" name="EndTime" class="form-control"
+                        <input asp-for="EndDateTime" class="form-control"
                                type="datetime-local"
-                               value="@Model.EndTime.ToString("yyyy-MM-ddTHH:mm")" />
+                               value="@Model.EndDateTime.ToString("yyyy-MM-ddTHH:mm")" />
+                        <span asp-validation-for="EndDateTime" class="text-danger"></span>
                     </div>
                 </div>
 
@@ -58,7 +61,15 @@
 @section Scripts {
     <script>
         document.addEventListener("DOMContentLoaded", function () {
-            var editModal = new bootstrap.Modal(document.getElementById("editBookingModal"));
+            const modalEl = document.getElementById("editBookingModal");
+            const editModal = new bootstrap.Modal(modalEl, { 
+                backdrop:true 
+            });
+
+            modalEl.addEventListener("hidden.bs.modal", function () {
+                window.location.href = "/Booking";
+            });
+
             editModal.show();
         });
     </script>
