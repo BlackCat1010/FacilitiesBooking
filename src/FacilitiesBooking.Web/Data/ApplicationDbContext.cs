@@ -1,5 +1,6 @@
 using FacilitiesBooking.Web.Models;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
 
 namespace FacilitiesBooking.Web.Data;
 
@@ -8,8 +9,8 @@ public interface IApplicationDbContext
     DbSet<User> Users { get; }
     DbSet<Facility> Facilities { get; }
     DbSet<Booking> Bookings { get; }
+    DatabaseFacade Database { get; }
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
-
 }
 
 public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options)

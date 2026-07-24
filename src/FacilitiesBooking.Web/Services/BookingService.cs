@@ -21,6 +21,7 @@ public class BookingService : IBookingService
 
     public async Task<CreateBookingResponse> CreateBookingAsync(CreateBookingRequest request)
     {
+        using var transaction = await _dbContext.Database.BeginTransactionAsync();
         // Validate request
         if (await HasOverlappingBookingAsync(request.FacilityId, request.StartDateTime, request.EndDateTime))
         {
@@ -40,6 +41,7 @@ public class BookingService : IBookingService
             UpdatedAt = DateTime.UtcNow
         });
         await _dbContext.SaveChangesAsync();
+        await transaction.CommitAsync();
 
         // Return response
         return new CreateBookingResponse
