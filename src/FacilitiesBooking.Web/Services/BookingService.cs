@@ -29,10 +29,8 @@ public class BookingService : IBookingService
         }
 
         // Create booking logic
-        var bookingId = Guid.NewGuid().GetHashCode();
         var booking = _dbContext.Bookings.Add(new Booking
         {
-            BookingId = bookingId,
             UserId = request.UserId,
             FacilityId = request.FacilityId,
             StartDateTime = request.StartDateTime,
@@ -46,7 +44,7 @@ public class BookingService : IBookingService
         // Return response
         return new CreateBookingResponse
         {
-            BookingId = bookingId,
+            BookingId = booking.Entity.BookingId,
             UserId = request.UserId,
             FacilityId = request.FacilityId,
             StartTime = request.StartDateTime,
