@@ -48,8 +48,8 @@ if (!db.Users.Any() && !db.Facilities.Any())
         {
             UserId = 1,
             FacilityId = 1,
-            StartDateTime = DateTimeOffset.Now.AddHours(1),
-            EndDateTime = DateTimeOffset.Now.AddHours(2),
+            StartDateTime = DateTime.Now.Date.AddHours(DateTime.Now.Hour),
+            EndDateTime = DateTime.Now.Date.AddHours(DateTime.Now.Hour + 2),
             CreatedAt = DateTime.UtcNow,
             UpdatedAt = DateTime.UtcNow
         }
