@@ -1,0 +1,86 @@
+@model FacilitiesBooking.Web.DTOs.CreateBookingRequest
+
+@{
+    ViewData["Title"] = "Create Booking";
+}
+
+<h1>Create Booking</h1>
+
+<form asp-controller="Booking"
+      asp-action="Create"
+      method="post">
+
+    <div asp-validation-summary="ModelOnly"
+         class="text-danger">
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="UserId"
+               class="form-label">
+        </label>
+
+        <input asp-for="UserId"
+               class="form-control" />
+
+        <span asp-validation-for="UserId"
+              class="text-danger">
+        </span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="FacilityId"
+               class="form-label">
+        </label>
+
+        <input asp-for="FacilityId"
+               class="form-control" />
+
+        <span asp-validation-for="FacilityId"
+              class="text-danger">
+        </span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="StartDateTime"
+               class="form-label">
+        </label>
+
+        <input asp-for="StartDateTime"
+               type="datetime-local"
+               class="form-control" />
+
+        <span asp-validation-for="StartDateTime"
+              class="text-danger">
+        </span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="EndDateTime"
+               class="form-label">
+        </label>
+
+        <input asp-for="EndDateTime"
+               type="datetime-local"
+               class="form-control" />
+
+        <span asp-validation-for="EndDateTime"
+              class="text-danger">
+        </span>
+    </div>
+
+    <button type="submit"
+            class="btn btn-primary">
+        Create Booking
+    </button>
+
+    <a asp-controller="Booking"
+       asp-action="Index"
+       class="btn btn-secondary">
+        Cancel
+    </a>
+</form>
+
+@section Scripts
+{
+    <partial name="_ValidationScriptsPartial" />
+}

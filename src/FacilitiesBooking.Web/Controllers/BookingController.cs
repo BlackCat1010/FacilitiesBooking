@@ -21,6 +21,23 @@ public class BookingController : Controller
         return View();
     }
 
+    [HttpGet]
+    public IActionResult Create()
+    {
+        var now = DateTime.Now;
+        var dateHour = now.Date.AddHours(now.Hour);
+        var request = new CreateBookingRequest
+        {
+            StartDateTime = dateHour,
+
+            EndDateTime = dateHour.AddHours(1)
+        };
+
+        return View(request);
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(CreateBookingRequest request)
     {
         if (!ModelState.IsValid)
