@@ -8,12 +8,12 @@ public class Booking
     [Key]
     [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
     public int BookingId { get; set; }
-    public required int UserId { get; set; }
-    public required int FacilityId { get; set; }
-    public required DateTimeOffset StartDateTime { get; set; }
-    public required DateTimeOffset EndDateTime { get; set; }
-    public required DateTime CreatedAt { get; set; }
-    public required DateTime UpdatedAt { get; set; }
+    public int UserId { get; set; }
+    public int FacilityId { get; set; }
+    public DateTimeOffset StartDateTime { get; set; }
+    public DateTimeOffset EndDateTime { get; set; }
+    public DateTime CreatedAt { get; set; }
+    public DateTime UpdatedAt { get; set; }
     public User User { get; set; } = null!;
     public Facility Facility { get; set; } = null!;
 
