@@ -1,4 +1,4 @@
-namespace FacilitiesBooking.Web.Models;
+namespace FacilitiesBooking.Web.ViewModels;
 
 public class ErrorViewModel
 {
