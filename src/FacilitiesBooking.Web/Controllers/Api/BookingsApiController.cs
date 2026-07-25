@@ -62,16 +62,14 @@ public sealed class BookingsApiController : ControllerBase
                 message = "Failed to create booking."
             });
         }
-        return Ok(response);
+        return CreatedAtAction(nameof(GetById), new { id = response.BookingId }, response);
     }
 
-    [HttpPut("{id:int}")]
+    [HttpPut]
     public async Task<ActionResult<BookingResponse>> Update(
-        int id,
         UpdateBookingRequest request,
         CancellationToken cancellationToken)
     {
-
         var response = await _bookingService.UpdateBookingAsync(
             request,
             cancellationToken);
@@ -80,7 +78,7 @@ public sealed class BookingsApiController : ControllerBase
         {
             return NotFound(new
             {
-                message = $"Booking {id} was not found."
+                message = $"Booking {request.BookingId} was not found."
             });
         }
 
