@@ -43,7 +43,9 @@ public class BookingService : IBookingService
             StartDateTime = request.StartDateTime,
             EndDateTime = request.EndDateTime,
             CreatedAt = DateTime.UtcNow,
-            UpdatedAt = DateTime.UtcNow
+            UpdatedAt = DateTime.UtcNow,
+            User = await _dbContext.Users.SingleAsync(u => u.UserId == request.UserId),
+            Facility = await _dbContext.Facilities.SingleAsync(f => f.FacilityId == request.FacilityId)
         });
         await _dbContext.SaveChangesAsync();
         await transaction.CommitAsync();
@@ -62,11 +64,7 @@ public class BookingService : IBookingService
     public async Task<BookingResponse> UpdateBookingAsync(UpdateBookingRequest request)
     {
         // Find the existing booking
-        var booking = await _dbContext.Bookings.FindAsync(request.BookingId);
-        if (booking == null)
-        {
-            throw new KeyNotFoundException($"Booking with ID {request.BookingId} not found.");
-        }
+        var booking = await _dbContext.Bookings.SingleAsync(b => b.BookingId == request.BookingId);
         using var transaction = await _dbContext.Database.BeginTransactionAsync(IsolationLevel.Serializable);
 
         // Validate
