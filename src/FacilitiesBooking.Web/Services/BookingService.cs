@@ -9,12 +9,12 @@ namespace FacilitiesBooking.Web.Services;
 
 public interface IBookingService
 {
-    Task<BookingResponse> CreateBookingAsync(CreateBookingRequest request);
-    Task<BookingResponse> UpdateBookingAsync(UpdateBookingRequest request);
-    Task<IReadOnlyList<BookingResponse>> GetBookingListAsync(int userId);
-    Task<BookingResponse> GetBookingAsync(int bookingId);
+    Task<BookingResponse> CreateBookingAsync(CreateBookingRequest request, CancellationToken cancellationToken = default);
+    Task<BookingResponse> UpdateBookingAsync(UpdateBookingRequest request, CancellationToken cancellationToken = default);
+    Task<IReadOnlyList<BookingResponse>> GetBookingListAsync(int userId, CancellationToken cancellationToken = default);
+    Task<BookingResponse> GetBookingAsync(int bookingId, CancellationToken cancellationToken = default);
 
-    Task<IReadOnlyList<FacilityAvailableSlots>> GetAvailableHourlySlotsAsync(int days = 3);
+    Task<IReadOnlyList<FacilityAvailableSlots>> GetAvailableHourlySlotsAsync(int days = 3, CancellationToken cancellationToken = default);
 }
 
 public class BookingService : IBookingService
@@ -26,11 +26,11 @@ public class BookingService : IBookingService
         _dbContext = dbContext;
     }
 
-    public async Task<BookingResponse> CreateBookingAsync(CreateBookingRequest request)
+    public async Task<BookingResponse> CreateBookingAsync(CreateBookingRequest request, CancellationToken cancellationToken = default)
     {
-        using var transaction = await _dbContext.Database.BeginTransactionAsync(IsolationLevel.Serializable);
+        using var transaction = await _dbContext.Database.BeginTransactionAsync(IsolationLevel.Serializable,cancellationToken);
         // Validate request
-        if (await HasOverlappingBookingAsync(request.FacilityId, request.StartDateTime, request.EndDateTime))
+        if (await HasOverlappingBookingAsync(request.FacilityId, request.StartDateTime, request.EndDateTime, cancellationToken: cancellationToken))
         {
             throw new InvalidOperationException("The requested time slot is not available.");
         }
@@ -47,8 +47,8 @@ public class BookingService : IBookingService
             User = await _dbContext.Users.SingleAsync(u => u.UserId == request.UserId),
             Facility = await _dbContext.Facilities.SingleAsync(f => f.FacilityId == request.FacilityId)
         });
-        await _dbContext.SaveChangesAsync();
-        await transaction.CommitAsync();
+        await _dbContext.SaveChangesAsync(cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
 
         // Return response
         return new BookingResponse
@@ -61,15 +61,15 @@ public class BookingService : IBookingService
         };
     }
 
-    public async Task<BookingResponse> UpdateBookingAsync(UpdateBookingRequest request)
+    public async Task<BookingResponse> UpdateBookingAsync(UpdateBookingRequest request, CancellationToken cancellationToken = default)
     {
         // Find the existing booking
         var booking = await _dbContext.Bookings
             .Include(b => b.User)
             .Include(b => b.Facility)
-            .SingleAsync(b => b.BookingId == request.BookingId);
-            
-        using var transaction = await _dbContext.Database.BeginTransactionAsync(IsolationLevel.Serializable);
+            .SingleAsync(b => b.BookingId == request.BookingId, cancellationToken);
+
+        using var transaction = await _dbContext.Database.BeginTransactionAsync(IsolationLevel.Serializable,cancellationToken);
 
         // Validate
         if (await HasOverlappingBookingAsync(booking.FacilityId, request.StartDateTime, request.EndDateTime, request.BookingId))
@@ -96,7 +96,7 @@ public class BookingService : IBookingService
         };
     }
 
-    public async Task<IReadOnlyList<BookingResponse>> GetBookingListAsync(int userId)
+    public async Task<IReadOnlyList<BookingResponse>> GetBookingListAsync(int userId, CancellationToken cancellationToken = default)
     {
         var bookings = await _dbContext.Bookings
             .Where(b => b.UserId == userId)
@@ -108,11 +108,11 @@ public class BookingService : IBookingService
                 StartTime = b.StartDateTime,
                 EndTime = b.EndDateTime
             })
-            .ToListAsync();
+            .ToListAsync(cancellationToken);
 
         return bookings;
     }
-    public async Task<BookingResponse> GetBookingAsync(int bookingId)
+    public async Task<BookingResponse> GetBookingAsync(int bookingId, CancellationToken cancellationToken = default)
     {
         var booking = await _dbContext.Bookings
             .Where(b => b.BookingId == bookingId)
@@ -124,7 +124,7 @@ public class BookingService : IBookingService
                 StartTime = b.StartDateTime,
                 EndTime = b.EndDateTime
             })
-            .FirstOrDefaultAsync();
+            .FirstOrDefaultAsync(cancellationToken);
 
         if (booking == null)
         {
@@ -133,15 +133,15 @@ public class BookingService : IBookingService
 
         return booking;
     }
-    public async Task<IReadOnlyList<FacilityAvailableSlots>> GetAvailableHourlySlotsAsync(int days = 3)
+    public async Task<IReadOnlyList<FacilityAvailableSlots>> GetAvailableHourlySlotsAsync(int days = 3, CancellationToken cancellationToken = default)
 {
     var windowStart = DateTimeOffset.Now;
     var windowEnd = windowStart.AddDays(days);
 
-    var facilities = await _dbContext.Facilities.ToListAsync();
+    var facilities = await _dbContext.Facilities.ToListAsync(cancellationToken);
     var bookings = await _dbContext.Bookings
         .Where(b => b.EndDateTime > windowStart && b.StartDateTime < windowEnd)
-        .ToListAsync();
+        .ToListAsync(cancellationToken);
 
     DateTimeOffset TruncateToHour(DateTimeOffset dt) =>
         new DateTimeOffset(dt.Year, dt.Month, dt.Day, dt.Hour, 0, 0, dt.Offset);
@@ -177,16 +177,14 @@ public class BookingService : IBookingService
 
     return results;
 }
-
-
-    private async Task<bool> HasOverlappingBookingAsync(int facilityId, DateTimeOffset requestedStartDateTime, DateTimeOffset requestedEndDateTime, int? excludedBookingId = null)
+    private async Task<bool> HasOverlappingBookingAsync(int facilityId, DateTimeOffset requestedStartDateTime, DateTimeOffset requestedEndDateTime, int? excludedBookingId = null, CancellationToken cancellationToken = default)
     {
         return await _dbContext.Bookings
             .Where(b => b.FacilityId == facilityId &&
                 (!excludedBookingId.HasValue || b.BookingId != excludedBookingId.Value) &&
                 requestedStartDateTime < b.EndDateTime &&
                 requestedEndDateTime > b.StartDateTime )
-                .AnyAsync();
+                .AnyAsync(cancellationToken);
                 // Request: 9-10
                 // Booking: 8-11
                 // ^ Overlap

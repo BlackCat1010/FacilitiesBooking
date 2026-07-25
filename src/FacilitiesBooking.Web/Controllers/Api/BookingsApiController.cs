@@ -1,0 +1,89 @@
+using FacilitiesBooking.Web.DTOs;
+using FacilitiesBooking.Web.Models;
+using FacilitiesBooking.Web.Services;
+using Microsoft.AspNetCore.Mvc;
+
+namespace FacilitiesBooking.Web.Controllers.Api;
+
+[ApiController]
+[Route("api/bookings")]
+public sealed class BookingsApiController : ControllerBase
+{
+    private readonly IBookingService _bookingService;
+
+    public BookingsApiController(IBookingService bookingService)
+    {
+        _bookingService = bookingService;
+    }
+
+    [HttpGet]
+    public async Task<ActionResult<IReadOnlyCollection<BookingResponse>>> GetListHandler(
+        CancellationToken cancellationToken)
+    {
+        var userId = 1; // Hardcoded for demonstration purposes. In a real application, retrieve this from the authenticated user context.
+        var bookings = await _bookingService.GetBookingListAsync(userId, cancellationToken);
+
+        return Ok(bookings);
+    }
+
+    [HttpGet("{id:int}")]
+    public async Task<ActionResult<BookingResponse>> GetById(
+        int id,
+        CancellationToken cancellationToken)
+    {
+        var booking = await _bookingService.GetBookingAsync(
+            id,
+            cancellationToken);
+
+        if (booking is null)
+        {
+            return NotFound(new
+            {
+                message = $"Booking {id} was not found."
+            });
+        }
+
+        return Ok(booking);
+    }
+
+    [HttpPost]
+    public async Task<ActionResult<BookingResponse>> Create(
+        CreateBookingRequest request,
+        CancellationToken cancellationToken)
+    {
+        var response = await _bookingService.CreateBookingAsync(
+            request,
+            cancellationToken);
+
+        if (response is null)
+        {
+            return BadRequest(new
+            {
+                message = "Failed to create booking."
+            });
+        }
+        return Ok(response);
+    }
+
+    [HttpPut("{id:int}")]
+    public async Task<ActionResult<BookingResponse>> Update(
+        int id,
+        UpdateBookingRequest request,
+        CancellationToken cancellationToken)
+    {
+
+        var response = await _bookingService.UpdateBookingAsync(
+            request,
+            cancellationToken);
+
+        if (response is null)
+        {
+            return NotFound(new
+            {
+                message = $"Booking {id} was not found."
+            });
+        }
+
+        return Ok(response);
+    }
+}
