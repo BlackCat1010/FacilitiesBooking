@@ -1,0 +1,57 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: facilities-booking-db
+    restart: unless-stopped
+
+    environment:
+      POSTGRES_DB: facilities_booking
+      POSTGRES_USER: facilities_user
+      POSTGRES_PASSWORD: facilities_password
+
+    ports:
+      - "5432:5432"
+
+    volumes:
+      - facilities-booking-postgres-data:/var/lib/postgresql/data
+
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "pg_isready -U facilities_user -d facilities_booking"
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+  app:
+    container_name: facilities-booking-app
+
+    build:
+      context: .
+      dockerfile: src/FacilitiesBooking.Web/Dockerfile
+
+    restart: unless-stopped
+
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_HTTP_PORTS: 8080
+
+      ConnectionStrings__DefaultConnection: >-
+        Host=postgres;
+        Port=5432;
+        Database=facilities_booking;
+        Username=facilities_user;
+        Password=facilities_password
+
+    ports:
+      - "8080:8080"
+
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  facilities-booking-postgres-data:
