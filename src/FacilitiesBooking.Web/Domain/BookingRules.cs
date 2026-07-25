@@ -1,7 +1,7 @@
 using System.Linq.Expressions;
 using FacilitiesBooking.Web.Models;
 
-namespace FacilitiesBooking.Web.Services.Utils;
+namespace FacilitiesBooking.Web.Domain;
 public static class BookingRules
 {
     public static Expression<Func<Booking, bool>> HasOverlap(

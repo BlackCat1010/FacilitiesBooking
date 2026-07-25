@@ -2,7 +2,7 @@ using System.Data;
 using FacilitiesBooking.Web.Data;
 using FacilitiesBooking.Web.DTOs;
 using FacilitiesBooking.Web.Models;
-using FacilitiesBooking.Web.Services.Utils;
+using FacilitiesBooking.Web.Domain;
 using FacilitiesBooking.Web.ViewModels;
 using Microsoft.EntityFrameworkCore;
 
