@@ -64,7 +64,11 @@ public class BookingService : IBookingService
     public async Task<BookingResponse> UpdateBookingAsync(UpdateBookingRequest request)
     {
         // Find the existing booking
-        var booking = await _dbContext.Bookings.SingleAsync(b => b.BookingId == request.BookingId);
+        var booking = await _dbContext.Bookings
+            .Include(b => b.User)
+            .Include(b => b.Facility)
+            .SingleAsync(b => b.BookingId == request.BookingId);
+            
         using var transaction = await _dbContext.Database.BeginTransactionAsync(IsolationLevel.Serializable);
 
         // Validate
