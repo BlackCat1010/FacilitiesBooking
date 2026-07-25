@@ -31,7 +31,7 @@ build_job:
 test_job:
   stage: test
   script:
-    - 'dotnet test --no-restore --configuration Release --logger:"junit;LogFilePath=test-results.xml"'
+    - 'dotnet test --no-restore --configuration Release'
   artifacts:
     when: always
     reports:
