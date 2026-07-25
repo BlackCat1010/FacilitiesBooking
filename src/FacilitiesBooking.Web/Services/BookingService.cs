@@ -2,6 +2,7 @@ using System.Data;
 using FacilitiesBooking.Web.Data;
 using FacilitiesBooking.Web.DTOs;
 using FacilitiesBooking.Web.Models;
+using FacilitiesBooking.Web.Services.Utils;
 using FacilitiesBooking.Web.ViewModels;
 using Microsoft.EntityFrameworkCore;
 
@@ -179,15 +180,16 @@ public class BookingService : IBookingService
 }
     private async Task<bool> HasOverlappingBookingAsync(int facilityId, DateTimeOffset requestedStartDateTime, DateTimeOffset requestedEndDateTime, int? excludedBookingId = null, CancellationToken cancellationToken = default)
     {
+            var overlapPredicate = BookingRules.HasOverlap(
+                facilityId,
+                requestedStartDateTime,
+                requestedEndDateTime,
+                excludedBookingId);
+
         return await _dbContext.Bookings
-            .Where(b => b.FacilityId == facilityId &&
-                (!excludedBookingId.HasValue || b.BookingId != excludedBookingId.Value) &&
-                requestedStartDateTime < b.EndDateTime &&
-                requestedEndDateTime > b.StartDateTime )
-                .AnyAsync(cancellationToken);
-                // Request: 9-10
-                // Booking: 8-11
-                // ^ Overlap
+            .Where(overlapPredicate )
+            .AnyAsync(cancellationToken);
+
     }
 
 }
