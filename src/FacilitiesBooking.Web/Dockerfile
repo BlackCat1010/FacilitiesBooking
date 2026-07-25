@@ -1,17 +1,17 @@
 # Build stage
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 
-WORKDIR /src
+WORKDIR /workspace
 
 # Copy project file first so Docker can cache package restoration
-COPY ["FacilitiesBooking.Web/FacilitiesBooking.Web.csproj", "FacilitiesBooking.Web/"]
+COPY ["src/FacilitiesBooking.Web/FacilitiesBooking.Web.csproj", "src/FacilitiesBooking.Web/"]
 
-RUN dotnet restore "FacilitiesBooking.Web/FacilitiesBooking.Web.csproj"
+RUN dotnet restore "src/FacilitiesBooking.Web/FacilitiesBooking.Web.csproj"
 
 # Copy the remaining source code
 COPY . .
 
-WORKDIR "/src/FacilitiesBooking.Web"
+WORKDIR "/workspace/src/FacilitiesBooking.Web"
 
 RUN dotnet publish "FacilitiesBooking.Web.csproj" \
     --configuration Release \
