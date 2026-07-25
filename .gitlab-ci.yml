@@ -1,0 +1,37 @@
+# Use the official Microsoft .NET SDK image containing .NET Core 10
+image: ://microsoft.com
+
+# Define pipeline execution phases
+stages:
+  - build
+  - test
+
+# Optimize build times by caching NuGet packages across pipeline runs
+cache:
+  key: ${CI_COMMIT_REF_SLUG}
+  paths:
+    - .nuget/packages/
+
+# Define globally accessible variables
+variables:
+  NUGET_PACKAGES_DIRECTORY: '.nuget/packages'
+
+# Prepare the environment prior to running stage scripts
+before_script:
+  - 'dotnet restore --packages $NUGET_PACKAGES_DIRECTORY'
+
+# Stage 1: Build the application
+build_job:
+  stage: build
+  script:
+    - 'dotnet build --no-restore --configuration Release'
+
+# Stage 2: Execute unit tests and output results
+test_job:
+  stage: test
+  script:
+    - 'dotnet test --no-restore --configuration Release --logger:"junit;LogFilePath=test-results.xml"'
+  artifacts:
+    when: always
+    reports:
+      junit: "**/test-results.xml"
