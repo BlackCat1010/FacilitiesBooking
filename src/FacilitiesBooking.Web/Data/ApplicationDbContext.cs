@@ -21,7 +21,7 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
 
     public DbSet<Booking> Bookings => Set<Booking>();
 
-    public async override Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
+    public async new Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
     {
         return await base.SaveChangesAsync(cancellationToken);
     }

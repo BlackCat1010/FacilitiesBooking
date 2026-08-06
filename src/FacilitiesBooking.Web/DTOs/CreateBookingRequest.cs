@@ -4,7 +4,6 @@ namespace FacilitiesBooking.Web.DTOs;
 
 public class CreateBookingRequest : IValidatableObject
 {
-    public int UserId { get; set; }
     public int FacilityId { get; set; }
     public required DateTimeOffset StartDateTime { get; set; }
     public required DateTimeOffset EndDateTime { get; set; }

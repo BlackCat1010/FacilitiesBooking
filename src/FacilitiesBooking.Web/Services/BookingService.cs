@@ -5,12 +5,13 @@ using FacilitiesBooking.Web.Models;
 using FacilitiesBooking.Web.Domain;
 using FacilitiesBooking.Web.ViewModels;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Identity;
 
 namespace FacilitiesBooking.Web.Services;
 
 public interface IBookingService
 {
-    Task<BookingResponse> CreateBookingAsync(CreateBookingRequest request, CancellationToken cancellationToken = default);
+    Task<BookingResponse> CreateBookingAsync(int userId, CreateBookingRequest request,CancellationToken cancellationToken = default);
     Task<BookingResponse> UpdateBookingAsync(UpdateBookingRequest request, CancellationToken cancellationToken = default);
     Task<IReadOnlyList<BookingResponse>> GetBookingListAsync(int userId, CancellationToken cancellationToken = default);
     Task<BookingResponse> GetBookingAsync(int bookingId, CancellationToken cancellationToken = default);
@@ -21,45 +22,55 @@ public interface IBookingService
 public class BookingService : IBookingService
 {
     private readonly IApplicationDbContext _dbContext;
+    private readonly UserManager<ApplicationUser> _userManager;
 
-    public BookingService(IApplicationDbContext dbContext)
+    public BookingService(IApplicationDbContext dbContext, UserManager<ApplicationUser> userManager)
     {
         _dbContext = dbContext;
+        _userManager = userManager;
     }
 
-    public async Task<BookingResponse> CreateBookingAsync(CreateBookingRequest request, CancellationToken cancellationToken = default)
-    {
-        using var transaction = await _dbContext.Database.BeginTransactionAsync(IsolationLevel.Serializable,cancellationToken);
-        // Validate request
-        if (await HasOverlappingBookingAsync(request.FacilityId, request.StartDateTime, request.EndDateTime, cancellationToken: cancellationToken))
+        public async Task<BookingResponse> CreateBookingAsync(int userId, CreateBookingRequest request, CancellationToken cancellationToken = default)
         {
-            throw new InvalidOperationException("The requested time slot is not available.");
+            using var transaction = await _dbContext.Database.BeginTransactionAsync(IsolationLevel.Serializable,cancellationToken);
+            // Validate request
+            if (await HasOverlappingBookingAsync(request.FacilityId, request.StartDateTime, request.EndDateTime, cancellationToken: cancellationToken))
+            {
+                throw new InvalidOperationException("The requested time slot is not available.");
+            }
+
+            var user = await _userManager.FindByIdAsync(userId.ToString());
+
+            var facility = await _dbContext.Facilities
+                .AsNoTracking()
+                .FirstOrDefaultAsync(
+                    f => f.FacilityId == request.FacilityId,
+                    cancellationToken);
+
+            // Create booking logic
+            var booking = new Booking
+            {
+                UserId = userId,
+                FacilityId = request.FacilityId,
+                StartDateTime = request.StartDateTime,
+                EndDateTime = request.EndDateTime,
+                CreatedAt = DateTime.UtcNow,
+                UpdatedAt = DateTime.UtcNow,
+            };
+            _dbContext.Bookings.Add(booking);
+            await _dbContext.SaveChangesAsync(cancellationToken);
+            await transaction.CommitAsync(cancellationToken);
+
+            // Return response
+            return new BookingResponse
+            {
+                BookingId = booking.BookingId,
+                UserName = user.Email,
+                FacilityName = facility.Name,
+                StartTime = request.StartDateTime,
+                EndTime = request.EndDateTime
+            };
         }
-
-        // Create booking logic
-        var booking = _dbContext.Bookings.Add(new Booking
-        {
-            UserId = request.UserId,
-            FacilityId = request.FacilityId,
-            StartDateTime = request.StartDateTime,
-            EndDateTime = request.EndDateTime,
-            CreatedAt = DateTime.UtcNow,
-            UpdatedAt = DateTime.UtcNow,
-            Facility = await _dbContext.Facilities.SingleAsync(f => f.FacilityId == request.FacilityId)
-        });
-        await _dbContext.SaveChangesAsync(cancellationToken);
-        await transaction.CommitAsync(cancellationToken);
-
-        // Return response
-        return new BookingResponse
-        {
-            BookingId = booking.Entity.BookingId,
-            UserName = booking.Entity.User.Name,
-            FacilityName = booking.Entity.Facility.Name,
-            StartTime = request.StartDateTime,
-            EndTime = request.EndDateTime
-        };
-    }
 
     public async Task<BookingResponse> UpdateBookingAsync(UpdateBookingRequest request, CancellationToken cancellationToken = default)
     {

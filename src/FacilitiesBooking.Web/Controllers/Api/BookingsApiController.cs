@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using FacilitiesBooking.Web.DTOs;
 using FacilitiesBooking.Web.Models;
 using FacilitiesBooking.Web.Services;
@@ -52,7 +53,16 @@ public sealed class BookingsApiController : ControllerBase
         CreateBookingRequest request,
         CancellationToken cancellationToken)
     {
+        var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier);
+
+        if (userIdClaim is null)
+        {
+            return Unauthorized();
+        }
+
+        var userId = int.Parse(userIdClaim.Value);
         var response = await _bookingService.CreateBookingAsync(
+            userId,
             request,
             cancellationToken);
 

@@ -4,6 +4,7 @@ using FacilitiesBooking.Web.Services;
 using FacilitiesBooking.Web.DTOs;
 using FacilitiesBooking.Web.ViewModels;
 using Microsoft.AspNetCore.Authorization;
+using System.Security.Claims;
 
 namespace FacilitiesBooking.Web.Controllers;
 public class BookingController : Controller
@@ -56,9 +57,18 @@ public class BookingController : Controller
             return View(request);
         }
 
+        var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier);
+
+        if (userIdClaim is null)
+        {
+            return Unauthorized();
+        }
+
+        var userId = int.Parse(userIdClaim.Value);
+
         try
         {
-            await _bookingService.CreateBookingAsync(request);
+            await _bookingService.CreateBookingAsync(userId, request);
 
             return RedirectToAction(nameof(Index));
         }
