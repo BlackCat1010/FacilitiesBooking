@@ -1,10 +1,11 @@
 using FacilitiesBooking.Web.DTOs;
 using FacilitiesBooking.Web.Models;
 using FacilitiesBooking.Web.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace FacilitiesBooking.Web.Controllers.Api;
-
+[Authorize]
 [ApiController]
 [Route("api/bookings")]
 public sealed class BookingsApiController : ControllerBase

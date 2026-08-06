@@ -1,12 +1,11 @@
 using System.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
-using FacilitiesBooking.Web.Models;
 using FacilitiesBooking.Web.Services;
 using FacilitiesBooking.Web.DTOs;
 using FacilitiesBooking.Web.ViewModels;
+using Microsoft.AspNetCore.Authorization;
 
 namespace FacilitiesBooking.Web.Controllers;
-
 public class BookingController : Controller
 {
     private readonly IBookingService _bookingService;
@@ -32,7 +31,7 @@ public class BookingController : Controller
 
         return View(model);
     }
-
+    [Authorize]
     [HttpGet]
     public IActionResult Create()
     {
@@ -47,7 +46,7 @@ public class BookingController : Controller
 
         return View(request);
     }
-
+    [Authorize]
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(CreateBookingRequest request)
@@ -69,7 +68,7 @@ public class BookingController : Controller
             return View(request);
         }
     }
-
+    [Authorize]
     [HttpGet("edit/{bookingId}")]
     public async Task<IActionResult> Edit(int bookingId)
     {
@@ -86,7 +85,7 @@ public class BookingController : Controller
         
         return View(model);
     }
-
+    [Authorize]
     [HttpPost("edit/{bookingId}")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Edit(int bookingId, EditBookingViewModel model)
