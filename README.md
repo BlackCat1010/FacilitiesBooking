@@ -36,7 +36,6 @@ dotnet test
 * docker compose exec postgres psql -U facilities_user -d facilities_booking                                                    
 * INSERT INTO "Facilities" ("Name", "FacilityType","CreatedAt","UpdatedAt") VALUES ('Meeting Room A',0,NOW(),NOW());
 * INSERT INTO "Facilities" ("Name", "FacilityType","CreatedAt","UpdatedAt") VALUES ('Facility A',1,NOW(),NOW());       
-* INSERT INTO "Users" ("Name", "Email") VALUES ('John','John@JohnJohn.com');                      
 
 
 ## Planning
