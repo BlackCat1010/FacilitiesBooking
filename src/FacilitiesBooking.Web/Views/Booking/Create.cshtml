@@ -41,13 +41,27 @@
     </div>
 
     <div class="mb-3">
-        <label asp-for="StartDateTime"
-               class="form-label">
+        <label class="form-label">
+            Start Date/Time
         </label>
 
+        <div class="row g-2">
+            <div class="col-md-6">
+                <input type="date" id="startDate" class="form-control" required />
+            </div>
+
+            <div class="col-md-3">
+                <select id="StartHour" class="form-select" required>
+                    @for (var hour = 0; hour < 24; hour++)
+                    {
+                        var hourValue = hour.ToString("00");
+                        <option value="@hourValue">@hourValue:00</option>
+                    }
+                </select>
+            </div>
+        </div>
         <input asp-for="StartDateTime"
-               type="datetime-local"
-               class="form-control" />
+               type="hidden" />
 
         <span asp-validation-for="StartDateTime"
               class="text-danger">
@@ -55,13 +69,27 @@
     </div>
 
     <div class="mb-3">
-        <label asp-for="EndDateTime"
-               class="form-label">
+        <label class="form-label">
+            End Date/Time
         </label>
 
+        <div class="row g-2">
+            <div class="col-md-6">
+                <input type="date" id="endDate" class="form-control" required />
+            </div>
+
+            <div class="col-md-3">
+                <select id="EndHour" class="form-select" required>
+                    @for (var hour = 0; hour < 24; hour++)
+                    {
+                        var hourValue = hour.ToString("00");
+                        <option value="@hourValue">@hourValue:00</option>
+                    }
+                </select>
+            </div>
+        </div>
         <input asp-for="EndDateTime"
-               type="datetime-local"
-               class="form-control" />
+               type="hidden"/>
 
         <span asp-validation-for="EndDateTime"
               class="text-danger">
@@ -83,4 +111,6 @@
 @section Scripts
 {
     <partial name="_ValidationScriptsPartial" />
+
+    var
 }
