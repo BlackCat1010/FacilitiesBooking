@@ -18,5 +18,13 @@ public class CreateBookingRequest : IValidatableObject
                 [nameof(StartDateTime), nameof(EndDateTime)]
             );
         }
+
+        if (StartDateTime.Minute != 0 || EndDateTime.Minute != 0)
+        {
+            yield return new ValidationResult(
+                "StartDateTime and EndDateTime must be on the hour.",
+                [nameof(StartDateTime), nameof(EndDateTime)]
+            );
+        }
     }
 }

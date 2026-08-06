@@ -41,13 +41,27 @@
     </div>
 
     <div class="mb-3">
-        <label asp-for="StartDateTime"
-               class="form-label">
+        <label class="form-label">
+            Start Date/Time
         </label>
 
-        <input asp-for="StartDateTime"
-               type="datetime-local"
-               class="form-control" />
+        <div class="row g-2">
+            <div class="col-md-6">
+                <input type="date" id="startDate" class="form-control" required />
+            </div>
+
+            <div class="col-md-3">
+                <select id="StartHour" class="form-select" required>
+                    @for (var hour = 0; hour < 24; hour++)
+                    {
+                        var hourValue = hour.ToString("00");
+                        <option value="@hourValue">@hourValue:00</option>
+                    }
+                </select>
+            </div>
+        </div>
+        <input asp-for="StartDateTime" id="StartDateTime"
+               type="hidden" />
 
         <span asp-validation-for="StartDateTime"
               class="text-danger">
@@ -55,13 +69,27 @@
     </div>
 
     <div class="mb-3">
-        <label asp-for="EndDateTime"
-               class="form-label">
+        <label class="form-label">
+            End Date/Time
         </label>
 
-        <input asp-for="EndDateTime"
-               type="datetime-local"
-               class="form-control" />
+        <div class="row g-2">
+            <div class="col-md-6">
+                <input type="date" id="endDate" class="form-control" required />
+            </div>
+
+            <div class="col-md-3">
+                <select id="EndHour" class="form-select" required>
+                    @for (var hour = 0; hour < 24; hour++)
+                    {
+                        var hourValue = hour.ToString("00");
+                        <option value="@hourValue">@hourValue:00</option>
+                    }
+                </select>
+            </div>
+        </div>
+        <input asp-for="EndDateTime" id="EndDateTime"
+               type="hidden"/>
 
         <span asp-validation-for="EndDateTime"
               class="text-danger">
@@ -83,4 +111,66 @@
 @section Scripts
 {
     <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const startDateInput = document.getElementById("startDate");
+            const endDateInput = document.getElementById("endDate");
+            const startHourSelect = document.getElementById("StartHour");
+            const endHourSelect = document.getElementById("EndHour");
+            const startDateTimeInput = document.getElementById("StartDateTime");
+            const endDateTimeInput = document.getElementById("EndDateTime");
+
+            function updatehiddenStartDateTime() {
+                const startDate = startDateInput.value;
+                const startHour = startHourSelect.value;
+                if (startDate && startHour) {
+                    startDateTimeInput.value = `${startDate}T${startHour}:00`;
+                }
+            }
+
+            function updatehiddenEndDateTime() {
+                const endDate = endDateInput.value;
+                const endHour = endHourSelect.value;
+                if (endDate && endHour) {
+                    endDateTimeInput.value = `${endDate}T${endHour}:00`;
+                }
+            }
+            
+            function populateFromHidden(hiddenInput, dateInput, hourSelect) {
+                if (!hiddenInput || !hiddenInput.value) return;
+
+                const raw = hiddenInput.value;
+
+                const isoDate = raw.match(/^(\d{4}-\d{2}-\d{2})/);
+                if (isoDate) {
+                    dateInput.value = isoDate[1];
+                } else {
+                    const slashDate = raw.match(/(\d{2})[\/-](\d{2})[\/-](\d{4})/);
+                    if (slashDate) {
+                        dateInput.value = `${slashDate[3]}-${slashDate[2]}-${slashDate[1]}`;
+                    }
+                }
+
+                const hourMatch = raw.match(/T(\d{2})/);
+                if (hourMatch) {
+                    hourSelect.value = hourMatch[1];
+                } else {
+                    const timeMatch = raw.match(/(\d{2}):\d{2}/);
+                    if (timeMatch) {
+                        hourSelect.value = timeMatch[1];
+                    }
+                }
+            }
+
+            populateFromHidden(startDateTimeInput, startDateInput, startHourSelect);
+            populateFromHidden(endDateTimeInput, endDateInput, endHourSelect);
+
+
+            startDateInput.addEventListener("change", updatehiddenStartDateTime);
+            startHourSelect.addEventListener("change", updatehiddenStartDateTime);
+            endDateInput.addEventListener("change", updatehiddenEndDateTime);
+            endHourSelect.addEventListener("change", updatehiddenEndDateTime);
+        });
+    </script>
 }

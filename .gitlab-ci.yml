@@ -1,5 +1,5 @@
 # Use the official Microsoft .NET SDK image containing .NET Core 10
-image: ://microsoft.com
+image: mcr.microsoft.com/dotnet/sdk:10.0
 
 # Define pipeline execution phases
 stages:
@@ -15,6 +15,7 @@ cache:
 # Define globally accessible variables
 variables:
   NUGET_PACKAGES_DIRECTORY: '.nuget/packages'
+  DOTNET_CLI_TELEMETRY_OPTOUT: '1'
 
 # Prepare the environment prior to running stage scripts
 before_script:
@@ -30,7 +31,7 @@ build_job:
 test_job:
   stage: test
   script:
-    - 'dotnet test --no-restore --configuration Release --logger:"junit;LogFilePath=test-results.xml"'
+    - 'dotnet test --no-restore --configuration Release'
   artifacts:
     when: always
     reports:
