@@ -36,8 +36,8 @@ public class BookingController : Controller
     [HttpGet]
     public IActionResult Create()
     {
-        var now = DateTime.Now;
-        var dateHour = now.Date.AddHours(now.Hour);
+        var SGTnow = DateTime.Now.AddHours(8); // Adjusting to SGT timezone
+        var dateHour = SGTnow.Date.AddHours(SGTnow.Hour);
         var request = new CreateBookingRequest
         {
             StartDateTime = dateHour,

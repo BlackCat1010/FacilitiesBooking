@@ -112,5 +112,49 @@
 {
     <partial name="_ValidationScriptsPartial" />
 
-    var
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const startDateInput = document.getElementById("startDate");
+            const endDateInput = document.getElementById("endDate");
+            const startHourSelect = document.getElementById("StartHour");
+            const endHourSelect = document.getElementById("EndHour");
+            const startDateTimeInput = document.getElementById("StartDateTime");
+            const endDateTimeInput = document.getElementById("EndDateTime");
+
+            function updatehiddenStartDateTime() {
+                const startDate = startDateInput.value;
+                const startHour = startHourSelect.value;
+                if (startDate && startHour) {
+                    startDateTimeInput.value = `${startDate}T${startHour}:00`;
+                }
+            }
+
+            function updatehiddenEndDateTime() {
+                const endDate = endDateInput.value;
+                const endHour = endHourSelect.value;
+                if (endDate && endHour) {
+                    endDateTimeInput.value = `${endDate}T${endHour}:00`;
+                }
+            }
+            
+            function populateFromHidden(hiddenInput, dateInput, hourSelect) {
+                if (!hiddenInput.value) return;
+
+                const [datePart, timePart] = hiddenInput.value.split(/T| /);
+                if (!datePart || !timePart) return;
+
+                dateInput.value = datePart;
+                hourSelect.value = timePart.substring(0, 2);
+            }
+
+            populateFromHidden(startDateTimeInput, startDateInput, startHourSelect);
+            populateFromHidden(endDateTimeInput, endDateInput, endHourSelect);
+
+
+            startDateInput.addEventListener("change", updatehiddenStartDateTime);
+            startHourSelect.addEventListener("change", updatehiddenStartDateTime);
+            endDateInput.addEventListener("change", updatehiddenEndDateTime);
+            endHourSelect.addEventListener("change", updatehiddenEndDateTime);
+        });
+    </script>
 }
