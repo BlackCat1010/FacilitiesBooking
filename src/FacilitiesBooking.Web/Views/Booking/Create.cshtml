@@ -60,7 +60,7 @@
                 </select>
             </div>
         </div>
-        <input asp-for="StartDateTime"
+        <input asp-for="StartDateTime" id="StartDateTime"
                type="hidden" />
 
         <span asp-validation-for="StartDateTime"
@@ -88,7 +88,7 @@
                 </select>
             </div>
         </div>
-        <input asp-for="EndDateTime"
+        <input asp-for="EndDateTime" id="EndDateTime"
                type="hidden"/>
 
         <span asp-validation-for="EndDateTime"
@@ -138,13 +138,29 @@
             }
             
             function populateFromHidden(hiddenInput, dateInput, hourSelect) {
-                if (!hiddenInput.value) return;
+                if (!hiddenInput || !hiddenInput.value) return;
 
-                const [datePart, timePart] = hiddenInput.value.split(/T| /);
-                if (!datePart || !timePart) return;
+                const raw = hiddenInput.value;
 
-                dateInput.value = datePart;
-                hourSelect.value = timePart.substring(0, 2);
+                const isoDate = raw.match(/^(\d{4}-\d{2}-\d{2})/);
+                if (isoDate) {
+                    dateInput.value = isoDate[1];
+                } else {
+                    const slashDate = raw.match(/(\d{2})[\/-](\d{2})[\/-](\d{4})/);
+                    if (slashDate) {
+                        dateInput.value = `${slashDate[3]}-${slashDate[2]}-${slashDate[1]}`;
+                    }
+                }
+
+                const hourMatch = raw.match(/T(\d{2})/);
+                if (hourMatch) {
+                    hourSelect.value = hourMatch[1];
+                } else {
+                    const timeMatch = raw.match(/(\d{2}):\d{2}/);
+                    if (timeMatch) {
+                        hourSelect.value = timeMatch[1];
+                    }
+                }
             }
 
             populateFromHidden(startDateTimeInput, startDateInput, startHourSelect);
