@@ -45,7 +45,6 @@ public class BookingService : IBookingService
             EndDateTime = request.EndDateTime,
             CreatedAt = DateTime.UtcNow,
             UpdatedAt = DateTime.UtcNow,
-            User = await _dbContext.Users.SingleAsync(u => u.UserId == request.UserId),
             Facility = await _dbContext.Facilities.SingleAsync(f => f.FacilityId == request.FacilityId)
         });
         await _dbContext.SaveChangesAsync(cancellationToken);
