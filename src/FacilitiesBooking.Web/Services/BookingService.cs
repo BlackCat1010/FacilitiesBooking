@@ -14,7 +14,7 @@ public interface IBookingService
     Task<BookingResponse> UpdateBookingAsync(UpdateBookingRequest request, CancellationToken cancellationToken = default);
     Task<IReadOnlyList<BookingResponse>> GetBookingListAsync(int userId, CancellationToken cancellationToken = default);
     Task<BookingResponse> GetBookingAsync(int bookingId, CancellationToken cancellationToken = default);
-
+    Task<bool> DeleteBookingAsync(int bookingId, CancellationToken cancellationToken = default);
     Task<IReadOnlyList<FacilityAvailableSlots>> GetAvailableHourlySlotsAsync(int days = 3, CancellationToken cancellationToken = default);
 }
 
@@ -178,6 +178,19 @@ public class BookingService : IBookingService
 
     return results;
 }
+
+public async Task<bool> DeleteBookingAsync(int bookingId, CancellationToken cancellationToken = default)
+    {
+        var booking = await _dbContext.Bookings.FindAsync(bookingId, cancellationToken);
+        if (booking == null)
+        {
+            throw new KeyNotFoundException($"Booking with ID {bookingId} not found.");
+        }
+
+        _dbContext.Bookings.Remove(booking);
+        await _dbContext.SaveChangesAsync(cancellationToken);
+        return true; // Booking deleted successfully
+    }
     private async Task<bool> HasOverlappingBookingAsync(int facilityId, DateTimeOffset requestedStartDateTime, DateTimeOffset requestedEndDateTime, int? excludedBookingId = null, CancellationToken cancellationToken = default)
     {
             var overlapPredicate = BookingRules.HasOverlap(
@@ -191,5 +204,5 @@ public class BookingService : IBookingService
             .AnyAsync(cancellationToken);
 
     }
-
+    
 }

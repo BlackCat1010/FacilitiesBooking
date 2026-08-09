@@ -114,6 +114,23 @@ public class BookingController : Controller
             return View(model);
         }
     }
+    public async Task<IActionResult> Delete(int bookingId)
+    {
+        try
+        {
+            await _bookingService.DeleteBookingAsync(bookingId);
+            return RedirectToAction(nameof(Index));
+        }
+        catch (KeyNotFoundException exception)
+        {
+            return RedirectToAction(nameof(Index));
+        }
+        catch (Exception exception)
+        {
+            // Log the exception if necessary
+            return RedirectToAction(nameof(Index));
+        }
+    }
 
 
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
