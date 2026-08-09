@@ -5,38 +5,21 @@
 - Docker Desktop (optional, for Docker run)
 - (Optional) psql client if you plan to seed DB manually
 
-## How to run locally
+## How to run
 From repo root:
-```bash
-dotnet restore
-dotnet run --project src/FacilitiesBooking.Web
+```
+Ctrl+Shift+B
 ```
 
-## How to run in Docker
-Ensure Docker Desktop is running, then:
-```bash
-docker compose up --build
-```
+See `tasks.json` for more info
 
-Run migrations (if needed):
-```bash
-dotnet ef database update --project src/FacilitiesBooking.Web --startup-project src/FacilitiesBooking.Web
-```
+## First App Init Run (Docker)
 
-## How to run unit Tests
-From repo root:
-```bash
-dotnet test
-```
-
-## Initial App Start (Docker)
-
-* Once Docker is running and Db is ready, we need to manually seed Users and Facilities data into postgres
-* You can do it manually in pg or do it in bash below:
-* docker compose exec postgres psql -U facilities_user -d facilities_booking                                                    
-* INSERT INTO "Facilities" ("Name", "FacilityType","CreatedAt","UpdatedAt") VALUES ('Meeting Room A',0,NOW(),NOW());
-* INSERT INTO "Facilities" ("Name", "FacilityType","CreatedAt","UpdatedAt") VALUES ('Facility A',1,NOW(),NOW());       
-* INSERT INTO "Users" ("Name", "Email") VALUES ('John','John@JohnJohn.com');                      
+* Once App is running and Db is ready, we need to manually seed Facilities data into db (postgres).
+* Run the commands in bash below:
+  1. ``docker compose exec postgres psql -U facilities_user -d facilities_booking``
+  2. ``INSERT INTO "Facilities" ("Name", "FacilityType","CreatedAt","UpdatedAt") VALUES ('Meeting Room A',0,NOW(),NOW());``
+  3. ``INSERT INTO "Facilities" ("Name", "FacilityType","CreatedAt","UpdatedAt") VALUES ('Facility A',1,NOW(),NOW());``
 
 
 ## Planning

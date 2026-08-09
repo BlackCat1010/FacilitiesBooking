@@ -1,0 +1,52 @@
+{
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"label": "Build,docker compose and open App in Chrome",
+			"dependsOn": [
+				"1. dotnet build",
+				"2. Run Tests",
+				"3. Docker Compose and build",
+				"Open Chrome on Localhost"
+			],
+			"dependsOrder": "sequence",
+			"group": {
+				"kind": "build",
+				"isDefault": true
+			},
+			"problemMatcher": []
+		},
+		{
+			"label": "1. dotnet build",
+			"type": "shell",
+			"command": "dotnet build",
+			"problemMatcher": []
+		},
+		{
+			"label":"2. Run Tests",
+			"type":"shell",
+			"command":"dotnet test",
+			"problemMatcher": []
+		},
+		{
+			"label": "3. Docker Compose and build",
+			"type":"shell",
+			"command": "docker compose up --build -d",
+			"problemMatcher": []
+		},
+		{
+            "label": "Open Chrome on Localhost",
+            "type": "shell",
+            "windows": {
+                "command": "start chrome http://localhost:8080"
+            },
+            "osx": {
+                "command": "open -a 'Google Chrome' http://localhost:8080"
+            },
+            "linux": {
+                "command": "google-chrome http://localhost:8080"
+            },
+            "problemMatcher": []
+        }
+	]
+}
